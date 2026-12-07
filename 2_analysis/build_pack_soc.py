@@ -33,7 +33,7 @@ class FleetCase:
     retained_diesel_load_kwh: float
     fleet_km: float
     ships_total: int
-    legacy_audit: dict
+    daily_chain_audit: dict
 
 
 def full_pack_exchange(count_before, count_after, used_kwh, usable_kwh):
@@ -139,12 +139,12 @@ def plan_voyage(legs, events, vessel, pack_mass, start_time, differential):
     )
 
 
-def audit_legacy(ops, ships, spans):
-    ships_r1 = ships.copy()
+def audit_daily_chain(ops, ships, spans):
+    ships_calibrated = ships.copy()
     coefficients = pd.read_csv(RESULTS / "coefficient_correction/admiralty_pership.csv").set_index("mmsi")
-    ships_r1["admiralty_coefficient"] = coefficients.C_new_code.reindex(ships.index)
+    ships_calibrated["admiralty_coefficient"] = coefficients.C_new_code.reindex(ships.index)
     served = ops.loc[ops["feasible"] == 1]
-    plans, _, _ = daily_inventory.build_plans(served, ships_r1, spans, hp_factors()[1],
+    plans, _, _ = daily_inventory.build_plans(served, ships_calibrated, spans, hp_factors()[1],
                                           reference_filters=False)
     negative_load, tail, no_station = 0, 0, 0
     for plan in plans.values():
@@ -190,7 +190,7 @@ def build_case() -> FleetCase:
     assert np.isclose(modes["EASM"].ships.load_kwh.sum() + diesel, total, rtol=0, atol=TOL)
     distance = float(ops.distance.sum() * p["cost"]["nautical_mile_to_km"])
     return FleetCase(ports, days, modes, total, diesel, distance, int(ops.mmsi.nunique()),
-                     audit_legacy(ops, ships, spans))
+                     audit_daily_chain(ops, ships, spans))
 
 
 def report(case):
@@ -213,7 +213,7 @@ def report(case):
             load_kwh=actual, load_at_fixed_weight_kwh=fixed,
             load_reduction_from_pack_mass_pct=100 * (1 - actual/fixed),
             terminal_depletion_kwh=float(ships.terminal_depletion_kwh.sum()),
-            **case.legacy_audit,
+            **case.daily_chain_audit,
         ))
     return pd.DataFrame(rows)
 

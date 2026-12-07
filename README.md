@@ -2,7 +2,8 @@
 
 Code and parameters behind the paper *Flexible and Differential Battery
 Swapping for Inland Battery Electric Ships: Station Siting, Initial Inventory
-Sizing and Benefit Assessment* (eTransportation, manuscript ETRAN-D-26-00296).
+Sizing and Benefit Assessment* (eTransportation, 2026,
+https://doi.org/10.1016/j.etran.2026.100660).
 
 This repository is published so that a reader can see how each result was
 computed. It is a curated copy of the internal working tree, with the internal
@@ -70,3 +71,12 @@ measured.
 Start at `params.yaml`, then follow the table above from Section 3.2 downward.
 Each `run.py` is the entry point for one section of the paper and loads the
 modules listed beside it.
+
+## License
+
+The code and `params.yaml` are released under the MIT License (see `LICENSE`).
+
+The MIT License does not cover the files in `data/`. `data/voyages.csv` is
+derived from commercially licensed AIS records and is provided only so that
+the results in the paper can be checked. Any further use or redistribution of
+it is subject to the terms of the original AIS data licence.
